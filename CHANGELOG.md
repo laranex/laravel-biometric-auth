@@ -2,7 +2,7 @@
 
 All notable changes to `laravel-biometric-auth` will be documented in this file.
 
-## v4.0.0 - Unreleased
+## v4.0.0 - 2026-12-23
 
 ### Changed
 - Requires PHP 8.1+ and supports Laravel 10 through 13.
