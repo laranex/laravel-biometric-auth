@@ -1,99 +1,43 @@
-# A laravel package to provide asymmetric biometric authentication
+# Laravel Biometric Auth
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/laranex/laravel-biometric-auth.svg?style=flat-square)](https://packagist.org/packages/laranex/laravel-biometric-auth)
-[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/laranex/laravel-biometric-auth/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/laranex/laravel-biometric-auth/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/laranex/laravel-biometric-auth/fix-php-code-style-issues.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/laranex/laravel-biometric-auth/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
+[![Tests](https://github.com/laranex/laravel-biometric-auth/actions/workflows/tests.yml/badge.svg)](https://github.com/laranex/laravel-biometric-auth/actions/workflows/tests.yml)
 [![Total Downloads](https://img.shields.io/packagist/dt/laranex/laravel-biometric-auth.svg?style=flat-square)](https://packagist.org/packages/laranex/laravel-biometric-auth)
+[![License](https://img.shields.io/packagist/l/laranex/laravel-biometric-auth.svg?style=flat-square)](LICENSE.md)
 
-![Create Biometric](./docs/CreateBiometric.png)
-![Verify Biometric](./docs/CreateBiometric.png)
+Biometric authentication for Laravel: register device public keys, issue single-use challenges and verify signatures. Built for humans and AI agents.
 
+Signing in with Face ID or a fingerprint should not mean storing a password or a long-lived secret on the phone. With Laravel Biometric Auth the device keeps its private key, your API stores only the public key, and every sign-in is the device signing a fresh, one-time challenge.
 
-## Supported Public Keys
-https://phpseclib.com/docs/publickeys
+## Why Laravel Biometric Auth
+
+- **The private key never leaves the device.** Your database holds public keys only, so a leaked table cannot be used to sign in.
+- **Single-use, expiring challenges.** Each challenge is random, expires after 5 minutes by default and is cleared once verified, so a captured signature cannot be replayed, even when two requests race.
+- **Guessing is capped.** A challenge is cleared after 5 failed signatures by default, and each user can enroll at most 10 devices.
+- **Only strong keys.** EC P-256 and P-384, Ed25519 and 2048 to 4096-bit RSA, checked when a device enrolls and again at every verification.
+- **One trait on your model.** `createBiometric()`, `revokeBiometric()` and `revokeAllBiometrics()` on any Eloquent model, with morph map support.
+- **API-ready errors.** Unknown devices, missing challenges and rejected keys become JSON errors with a 404 or 422 status.
+- **Your tokens, your choice.** Once `verifyBiometric()` returns `true`, issue whatever your API already uses, such as Sanctum or [Laravel Refresh Token](https://laranex.vercel.app/laravel-refresh-token/introduction).
 
 ## Installation
 
-You can install the package via composer:
+Requires PHP 8.1+, Laravel 10, 11, 12 or 13, and phpseclib 3 (3.0.57 or later) or 4.
 
 ```bash
 composer require laranex/laravel-biometric-auth
 ```
 
-You can publish and run the migrations with:
+## Documentation
 
-```bash
-php artisan vendor:publish --tag="biometric-auth-migrations"
-php artisan migrate
-```
+The full documentation lives at **[laranex.vercel.app/laravel-biometric-auth](https://laranex.vercel.app/laravel-biometric-auth)**:
 
-You can publish the config file with:
-
-```bash
-php artisan vendor:publish --tag="biometric-auth-config"
-```
-
-This is the contents of the published config file:
-
-```php
-<?php
-
-return [
-    'table' => env('BIOMETRIC_AUTH_TABLE', 'biometrics'),
-
-    // You will need to be explicit about the encryption padding and hash algorithm when working with RSA keys.
-    // For the rest of the algorithms, the package will automatically detect with the help of phpseclib.
-    'rsa' => [
-        'encryption_padding' => \phpseclib3\Crypt\RSA::SIGNATURE_PKCS1,
-        'hash_algorithm' => 'sha256',
-    ],
-];
-
-```
-
-## Usage
-
-```php
-// Use Laranex\LaravelBiometricAuth\Traits\HasBiometrics in your Authenticable Model such as User, Admin
-class User extends Authenticatable {
-    use Laranex\LaravelBiometricAuth\Traits\HasBiometrics;
-}
-
-// Register a new biometric
-$user->createBiometric("Base 64 encoded public key");
-
-// Create a challenge for biometric authentication
-$biometric = Laranex\LaravelBiometricAuth\Facades\LaravelBiometricAuth::getBiometric("UUID of a biometric");
-
-// Verify the signature
-Laranex\LaravelBiometricAuth\Facades\LaravelBiometricAuth::verifyBiometric("UUID of a biometric", "Signature");
-
-// Get the user of verified biometric key
-$user = Biometric::find("UUID of a biometric")->instance;
-
-// Revoke a biometric
-$user->revokeBiometric("UUID of a biometric");
-```
-
-
-## Changelog
-
-Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
-
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-## Credits
-
-- [Nay Thu Khant](https://github.com/naythukhant)
-- [Pai Soe Htike](https://github.com/paisoedev)
-- [All Contributors](../../contributors)
+- [Laravel Biometric Auth introduction](https://laranex.vercel.app/laravel-biometric-auth/introduction): why use it and what it does
+- [Installing Laravel Biometric Auth](https://laranex.vercel.app/laravel-biometric-auth/installation): Composer, the migration and the publish tags
+- [Laravel Biometric Auth AI agent skill](https://laranex.vercel.app/laravel-biometric-auth/ai-agent-skill): the skill for Claude Code, Codex, Cursor and other coding agents
+- [Laravel Biometric Auth configuration](https://laranex.vercel.app/laravel-biometric-auth/configuration): the table, the device limit, challenge expiry and attempts, RSA settings and accepted keys
+- [Upgrading Laravel Biometric Auth](https://laranex.vercel.app/laravel-biometric-auth/upgrading): from v3 to v4
+- [Laravel Biometric Auth usage](https://laranex.vercel.app/laravel-biometric-auth/usage): register a device, issue and verify challenges, revoke devices and handle exceptions
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+MIT. See [LICENSE.md](LICENSE.md).
