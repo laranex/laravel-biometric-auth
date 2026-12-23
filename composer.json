@@ -36,7 +36,8 @@
         "orchestra/testbench": "^8.0||^9.2||^10.0||^11.0",
         "pestphp/pest": "^2.36||^3.0||^4.6",
         "pestphp/pest-plugin-type-coverage": "^2.8.7||^3.6.1||^4.0",
-        "phpstan/extension-installer": "^1.4"
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^1.12||^2.1,<2.4"
     },
     "autoload": {
         "psr-4": {
@@ -115,7 +116,10 @@
                     "laravel/framework": "Dev-only: the package's test matrix installs older Laravel lines; apps resolve their own framework version"
                 },
                 "ignore-id": {
-                    "PKSA-z3gr-8qht-p93v": "Dev-only PHPUnit advisory; needed for the PHP 8.1 test lane"
+                    "PKSA-z3gr-8qht-p93v": "Dev-only PHPUnit advisory; needed for the PHP 8.1 test lane",
+                    "PKSA-dsy9-9bhh-pkx6": "Dev-only: Pint 1.30.7 and later need PHP 8.2; needed for the PHP 8.1 lane",
+                    "PKSA-f7y1-63y2-26n7": "Dev-only: Laravel 10 needs Carbon 2, which has no fixed release; needed for the Laravel 10 lanes",
+                    "PKSA-4m8w-st5d-6d84": "Dev-only: Laravel 10 needs Carbon 2, which has no fixed release; needed for the Laravel 10 lanes"
                 }
             }
         }
